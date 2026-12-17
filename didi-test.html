@@ -19,13 +19,18 @@ p{color:#555;font-size:15px;line-height:1.4}
 <h1>Test : commander un DiDi</h1>
 <p>Destination de test : <b>上海虹桥站</b> (gare de Hongqiao). Rien n'est commandé : tu fermes l'appli après avoir regardé.</p>
 <div id="msg"></div>
-<button class="b z" data-pkg="com.sdu.didi.psnger">1 · 滴滴 (version chinoise)<small>Copie l'adresse, puis ouvre 滴滴. Coller dans « 你要去哪儿 ».</small></button>
-<button class="b o" data-pkg="com.didiglobal.passenger">2 · DiDi (version internationale)<small>Copie l'adresse, puis ouvre DiDi. Coller dans « Where to? ».</small></button>
+<p><b>Version 2</b> : si une variante ne marche pas, la page reste ici et affiche « ❌ ».</p>
+<button class="b z" data-pkg="com.sdu.didi.psnger" data-scheme="diditaxi">1A · 滴滴 (chinois), variante A<small>Copie l'adresse, puis ouvre 滴滴.</small></button>
+<button class="b z" data-pkg="com.sdu.didi.psnger" data-scheme="OneTravel">1B · 滴滴 (chinois), variante B<small>Copie l'adresse, puis ouvre 滴滴.</small></button>
+<button class="b o" data-pkg="com.didiglobal.passenger" data-scheme="globalOneTravel">2A · DiDi (international), variante A<small>Copie l'adresse, puis ouvre DiDi.</small></button>
+<button class="b o" data-pkg="com.didiglobal.passenger" data-scheme="didiglobal">2B · DiDi (international), variante B<small>Copie l'adresse, puis ouvre DiDi.</small></button>
 <button class="b a" id="amap">3 · Amap, trajet en voiture<small>Ouvre 高德地图 avec la destination remplie. Puis onglet 打车 (taxi).</small></button>
-<p>Dis-moi pour chaque bouton : l'appli s'ouvre ? l'adresse se colle ? (pour Amap : la destination est remplie ? tu vois 打车 ?)</p>
+<p>Dis-moi pour chaque variante : l'appli s'ouvre ? l'adresse se colle ? (pour Amap : la destination est remplie ? tu vois 打车 ?)</p>
 <script>
 var DEST = "上海虹桥站";
 var msg = document.getElementById("msg");
+if (location.hash.indexOf("#echec-")==0) msg.innerHTML = "<span style=\"color:#b00020\">❌ La variante " + decodeURIComponent(location.hash.slice(7)) + " n'a pas ouvert l'appli.</span>";
+window.addEventListener("hashchange", function(){ if (location.hash.indexOf("#echec-")==0) msg.innerHTML = "<span style=\"color:#b00020\">❌ La variante " + decodeURIComponent(location.hash.slice(7)) + " n'a pas ouvert l'appli.</span>"; });
 function copy(t){
   if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).catch(function(){});
   var x=document.createElement("textarea"); x.value=t; document.body.appendChild(x); x.select();
@@ -33,10 +38,11 @@ function copy(t){
 }
 document.querySelectorAll("[data-pkg]").forEach(function(b){
   b.addEventListener("click", function(){
-    var pkg = b.getAttribute("data-pkg");
+    var pkg = b.getAttribute("data-pkg"), sch = b.getAttribute("data-scheme");
     copy(DEST).then(function(){
       msg.textContent = "✅ « " + DEST + " » copié. Ouverture de l'appli…";
-      location.href = "intent://#Intent;package=" + pkg + ";S.browser_fallback_url=" + encodeURIComponent("https://play.google.com/store/apps/details?id=" + pkg) + ";end";
+      var back = location.href.split("#")[0] + "#echec-" + b.textContent.slice(0,2);
+      location.href = "intent://#Intent;scheme=" + sch + ";package=" + pkg + ";S.browser_fallback_url=" + encodeURIComponent(back) + ";end";
     });
   });
 });
