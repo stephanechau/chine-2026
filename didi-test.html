@@ -20,6 +20,13 @@ p{color:#555;font-size:15px;line-height:1.4}
 <p>Destination de test : <b>上海虹桥站</b> (gare de Hongqiao). Rien n'est commandé : tu fermes l'appli après avoir regardé.</p>
 <div id="msg"></div>
 <p><b>Version 2</b> : si une variante ne marche pas, la page reste ici et affiche « ❌ ».</p>
+<h1 style="margin-top:26px">iPhone (Sandrine)</h1>
+<p>Chaque bouton copie l'adresse puis essaie d'ouvrir l'appli. Si Safari demande « Ouvrir dans … ? », répondre Ouvrir. Si rien ne se passe ou si Safari dit « adresse non valide », la variante ne marche pas.</p>
+<button class="b z" data-ios="OneTravel://">iA · 滴滴 (chinois), variante A</button>
+<button class="b z" data-ios="diditaxi://">iB · 滴滴 (chinois), variante B</button>
+<button class="b o" data-ios="globalOneTravel://">iC · DiDi (international), variante A</button>
+<button class="b o" data-ios="didiglobal://">iD · DiDi (international), variante B</button>
+<h1 style="margin-top:26px">Android</h1>
 <button class="b z" data-pkg="com.sdu.didi.psnger" data-scheme="diditaxi">1A · 滴滴 (chinois), variante A<small>Copie l'adresse, puis ouvre 滴滴.</small></button>
 <button class="b z" data-pkg="com.sdu.didi.psnger" data-scheme="OneTravel">1B · 滴滴 (chinois), variante B<small>Copie l'adresse, puis ouvre 滴滴.</small></button>
 <button class="b o" data-pkg="com.didiglobal.passenger" data-scheme="globalOneTravel">2A · DiDi (international), variante A<small>Copie l'adresse, puis ouvre DiDi.</small></button>
@@ -43,6 +50,16 @@ document.querySelectorAll("[data-pkg]").forEach(function(b){
       msg.textContent = "✅ « " + DEST + " » copié. Ouverture de l'appli…";
       var back = location.href.split("#")[0] + "#echec-" + b.textContent.slice(0,2);
       location.href = "intent://#Intent;scheme=" + sch + ";package=" + pkg + ";S.browser_fallback_url=" + encodeURIComponent(back) + ";end";
+    });
+  });
+});
+document.querySelectorAll("[data-ios]").forEach(function(b){
+  b.addEventListener("click", function(){
+    var u=b.getAttribute("data-ios"), n=b.textContent.slice(0,2);
+    copy(DEST).then(function(){
+      msg.textContent = "✅ « " + DEST + " » copié. Essai de " + n + "…";
+      location.href = u;
+      setTimeout(function(){ if(!document.hidden) msg.innerHTML = "<span style=\"color:#b00020\">❌ " + n + " n'a pas ouvert l'appli.</span>"; }, 2500);
     });
   });
 });
