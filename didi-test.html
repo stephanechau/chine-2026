@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Test DiDi</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;padding:20px;background:#f6f1e7;color:#222}
+h1{font-size:22px;margin:0 0 6px}
+p{color:#555;font-size:15px;line-height:1.4}
+.b{display:block;width:100%;box-sizing:border-box;margin:14px 0;padding:16px;border:0;border-radius:14px;font-size:18px;font-weight:700;color:#fff;text-align:left}
+.b small{display:block;font-weight:400;font-size:14px;opacity:.9;margin-top:4px}
+.o{background:#f06a1f}.z{background:#d8551a}.a{background:#2f6bff}
+#msg{font-size:15px;color:#1e7b34;min-height:22px}
+</style>
+</head>
+<body>
+<h1>Test : commander un DiDi</h1>
+<p>Destination de test : <b>上海虹桥站</b> (gare de Hongqiao). Rien n'est commandé : tu fermes l'appli après avoir regardé.</p>
+<div id="msg"></div>
+<button class="b z" data-pkg="com.sdu.didi.psnger">1 · 滴滴 (version chinoise)<small>Copie l'adresse, puis ouvre 滴滴. Coller dans « 你要去哪儿 ».</small></button>
+<button class="b o" data-pkg="com.didiglobal.passenger">2 · DiDi (version internationale)<small>Copie l'adresse, puis ouvre DiDi. Coller dans « Where to? ».</small></button>
+<button class="b a" id="amap">3 · Amap, trajet en voiture<small>Ouvre 高德地图 avec la destination remplie. Puis onglet 打车 (taxi).</small></button>
+<p>Dis-moi pour chaque bouton : l'appli s'ouvre ? l'adresse se colle ? (pour Amap : la destination est remplie ? tu vois 打车 ?)</p>
+<script>
+var DEST = "上海虹桥站";
+var msg = document.getElementById("msg");
+function copy(t){
+  if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).catch(function(){});
+  var x=document.createElement("textarea"); x.value=t; document.body.appendChild(x); x.select();
+  try{document.execCommand("copy");}catch(e){} x.remove(); return Promise.resolve();
+}
+document.querySelectorAll("[data-pkg]").forEach(function(b){
+  b.addEventListener("click", function(){
+    var pkg = b.getAttribute("data-pkg");
+    copy(DEST).then(function(){
+      msg.textContent = "✅ « " + DEST + " » copié. Ouverture de l'appli…";
+      location.href = "intent://#Intent;package=" + pkg + ";S.browser_fallback_url=" + encodeURIComponent("https://play.google.com/store/apps/details?id=" + pkg) + ";end";
+    });
+  });
+});
+document.getElementById("amap").addEventListener("click", function(){
+  var web = "https://uri.amap.com/navigation?to=121.3196,31.1949," + encodeURIComponent(DEST) + "&mode=car&coordinate=wgs84&callnative=1&src=chine2026";
+  var andr = "route/plan/?sourceApplication=chine2026&dlat=31.1949&dlon=121.3196&dname=" + encodeURIComponent(DEST) + "&dev=1&t=0";
+  location.href = "intent://" + andr + "#Intent;scheme=androidamap;S.browser_fallback_url=" + encodeURIComponent(web) + ";end";
+});
+</script>
+</body>
+</html>
