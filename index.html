@@ -1350,7 +1350,7 @@ function renderToday(){
       return '<li'+(on?' class="done"':'')+'><input type="checkbox" id="q'+i+'" data-qk="'+k+'"'+(on?' checked':'')+'><label for="q'+i+'">'+q+'</label></li>';}).join('')+'</ul></div>';
   }
   box.innerHTML=html;
-  $('#tile-todo').hidden = n<=0;
+  $('#tile-todo').hidden = false;
   // prochain transport
   var now=Date.now(), nx=null;
   for(var i=0;i<D.moves.length;i++){ if(Date.parse(D.moves[i].utc)>now){nx=D.moves[i];break;} }
