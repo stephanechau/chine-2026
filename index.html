@@ -1615,7 +1615,7 @@ if(ZH) enable();
 (function(){
 var MO=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'],DO=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
 function T(e){return e?(e.innerText||e.textContent||'').replace(/\s+/g,' ').trim():'';}
-function web(a){var d=a.getAttribute('data-and')||'',m=d.match(/browser_fallback_url=([^;]+)/),u=m?decodeURIComponent(m[1]):a.getAttribute('href')||'';if(/^intent:/.test(u))u='';var k=u.match(/keyword=([^&]+)/),ci=u.match(/city=([^&]+)/);if(k)return 'https://uri.amap.com/search?keyword='+decodeURIComponent(k[1])+(ci?'&city='+decodeURIComponent(ci[1]):'');return u;}
+function web(a){var d=a.getAttribute('data-and')||'',m=d.match(/browser_fallback_url=([^;]+)/),u=m?decodeURIComponent(m[1]):a.getAttribute('href')||'';if(/^intent:/.test(u))u='';var k=u.match(/keyword=([^&]+)/),ci=u.match(/city=([^&]+)/);if(k)return 'https://uri.amap.com/search?keyword='+decodeURIComponent(k[1])+(ci?'&city='+decodeURIComponent(ci[1]):'')+'&callnative=1';return u;}
 function esc(x){return x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function build(day){
   var dt=day.getAttribute('data-date').split('-'),d=new Date(+dt[0],+dt[1]-1,+dt[2]);
