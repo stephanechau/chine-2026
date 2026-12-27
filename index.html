@@ -99,6 +99,7 @@ h1,h2,h3{font-family:var(--display);margin:0;line-height:1.15;text-wrap:balance}
 .day.is-today .dc{border:2px solid var(--c);box-shadow:0 4px 16px rgba(0,0,0,.08)}
 .day.is-today .tag.now{background:var(--sha)}
 .day.is-past{opacity:.55}
+body:has(.day.is-today) .day:not(.is-today){opacity:.55}
 
 /* ---------- Vols ---------- */
 .rule{font-size:14px;background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:10px 12px;margin:0}
@@ -1609,17 +1610,18 @@ new MutationObserver(function(ms){ ms.forEach(function(m){
 if(ZH) enable();
 })();
 </script>
-<style>.st-copy{display:block;width:100%;margin:10px 0 2px;background:#25d366;color:#fff;border:0;border-radius:22px;padding:11px 14px;font:inherit;font-weight:700;font-size:15px;cursor:pointer}.cp-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1d1916;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;z-index:99}</style>
+<style>.st-copy{display:block;width:100%;margin:4px 0 10px;background:#25d366;color:#fff;border:0;border-radius:22px;padding:11px 14px;font:inherit;font-weight:700;font-size:15px;cursor:pointer}.cp-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1d1916;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;z-index:99}</style>
 <script>
 (function(){
 var MO=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'],DO=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
 function T(e){return e?(e.innerText||e.textContent||'').replace(/\s+/g,' ').trim():'';}
+function web(a){var d=a.getAttribute('data-and')||'',m=d.match(/browser_fallback_url=([^;]+)/),u=m?decodeURIComponent(m[1]):a.getAttribute('href')||'';if(/^intent:/.test(u))u='';var k=u.match(/keyword=([^&]+)/),ci=u.match(/city=([^&]+)/);if(k)return 'https://uri.amap.com/search?keyword='+decodeURIComponent(k[1])+(ci?'&city='+decodeURIComponent(ci[1]):'');return u;}
 function esc(x){return x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function build(day){
   var dt=day.getAttribute('data-date').split('-'),d=new Date(+dt[0],+dt[1]-1,+dt[2]);
   var title=DO[d.getDay()]+' '+(+dt[2]===1?'1er':+dt[2])+' '+MO[d.getMonth()];title=title[0].toUpperCase()+title.slice(1);
   var city=(day.closest('[id^="programme"]')||document).querySelector('h1');
-  var tag=T(day.querySelector('.dc > .tag'));
+  var tag=T(day.querySelector('.dc > .tag:not(.now)'));
   var t=['*'+title+'*'+(tag?'\n_'+tag+'_':''),''],h=['<h2 style="margin:0">'+esc(title)+'</h2>'+(tag?'<p style="margin:2px 0 10px;color:#666"><i>'+esc(tag)+'</i></p>':'')];
   day.querySelectorAll('ol.steps > li.stp').forEach(function(li){
     var b=li.querySelector('.st-b'),tm=(b.querySelector('.st-t')||{}).textContent||'',ti=T(b.querySelector(':scope > b'));
@@ -1630,8 +1632,9 @@ function build(day){
         var on=T(st[0]&&st[0].querySelector('b')),mid=T(st[1]),off=T(st[2]&&st[2].querySelector('b')),ex=T(st[2]&&st[2].querySelector('em'));
         var m='🚇 Ligne '+n+' direction '+dir+'\n   ▶ Monter : '+on+'\n   ⏹ Descendre : '+off+(mid?' ('+mid+')':'')+(ex?'\n   ➜ '+ex:'');L.push(m);H.push('<div>'+esc(m).replace(/\n/g,'<br>')+'</div>');}
       else if(c.matches('.mtr-x')){L.push(T(c));H.push('<div>'+esc(T(c))+'</div>');}
+      else if(c.matches('p.st-cmp')||(c.matches('p.st-mv')&&b.querySelector('.mtr')&&/^\s*🚇/.test(T(c)))){}
       else if(c.matches('p.st-mv,p.st-tip')){L.push(T(c));H.push('<div>'+esc(T(c))+'</div>');}
-      else if(c.matches('a.st-walk')){var lb=T(c).replace(/\s*›$/,'').replace(/^[^A-Za-z\u4e00-\u9fff]+/,'');L.push('🗺️ '+lb+' : '+c.href);H.push('<div>🗺️ <a href="'+esc(c.href)+'">'+esc(lb)+'</a></div>');}
+      else if(c.matches('a.st-walk')){var lb=T(c).replace(/\s*›$/,'').replace(/^[^A-Za-z\u4e00-\u9fff]+/,''),u=web(c);L.push('🗺️ '+lb+'\n'+u);H.push('<div>🗺️ <a href="'+esc(u)+'">'+esc(lb)+'</a></div>');}
       else if(c.matches('button.st-didi')){var a=c.getAttribute('data-didi');L.push('🚕 DiDi : '+a);H.push('<div>🚕 DiDi : <b>'+esc(a)+'</b></div>');}
     });
     t.push(L.join('\n'));t.push('');h.push(H.join(''));
@@ -1653,8 +1656,8 @@ document.querySelectorAll('.day').forEach(function(day){
   var dc=day.querySelector('.dc');if(!dc||dc.querySelector('.st-copy'))return;
   var bt=document.createElement('button');bt.type='button';bt.className='st-copy';bt.textContent='📋 Copier le récap du jour (WhatsApp, mail)';
   bt.addEventListener('click',function(e){e.preventDefault();var r=build(day);copy(r).then(function(){toast('Récap copié : colle-le dans WhatsApp ou dans un mail');},function(){sheet(r);});});
-  dc.appendChild(bt);
-  if(navigator.share){var sh=document.createElement('button');sh.type='button';sh.className='st-copy';sh.style.background='#128c7e';sh.textContent='📤 Partager le récap (WhatsApp…)';sh.addEventListener('click',function(e){e.preventDefault();navigator.share({text:build(day).text}).catch(function(){});});dc.appendChild(sh);}
+  var ol=dc.querySelector('ol.steps');dc.insertBefore(bt,ol);
+  if(navigator.share){var sh=document.createElement('button');sh.type='button';sh.className='st-copy';sh.style.background='#128c7e';sh.textContent='📤 Partager le récap (WhatsApp…)';sh.addEventListener('click',function(e){e.preventDefault();navigator.share({text:build(day).text}).catch(function(){});});dc.insertBefore(sh,ol);}
 });
 })();
 </script>
