@@ -1620,26 +1620,31 @@ function esc(x){return x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g
 function build(day){
   var dt=day.getAttribute('data-date').split('-'),d=new Date(+dt[0],+dt[1]-1,+dt[2]);
   var title=DO[d.getDay()]+' '+(+dt[2]===1?'1er':+dt[2])+' '+MO[d.getMonth()];title=title[0].toUpperCase()+title.slice(1);
-  var city=(day.closest('[id^="programme"]')||document).querySelector('h1');
   var tag=T(day.querySelector('.dc > .tag:not(.now)'));
-  var t=['*'+title+'*'+(tag?'\n_'+tag+'_':''),''],h=['<h2 style="margin:0">'+esc(title)+'</h2>'+(tag?'<p style="margin:2px 0 10px;color:#666"><i>'+esc(tag)+'</i></p>':'')];
+  var SEP='━━━━━━━━━━━━━━';
+  var t=['📅 *'+title+'*'+(tag?'\n_'+tag+'_':'')],h=['<h2 style="margin:0">📅 '+esc(title)+'</h2>'+(tag?'<p style="margin:2px 0 10px;color:#666"><i>'+esc(tag)+'</i></p>':'')];
   day.querySelectorAll('ol.steps > li.stp').forEach(function(li){
-    var b=li.querySelector('.st-b'),tm=(b.querySelector('.st-t')||{}).textContent||'',ti=T(b.querySelector(':scope > b'));
-    var L=['*'+(tm?tm+' · ':'')+ti+'*'],H=['<p style="margin:14px 0 4px"><b>'+esc((tm?tm+' · ':'')+ti)+'</b></p>'];
-    var zh=b.querySelector(':scope > .st-zh > span[lang="zh"]');if(zh){L.push('📍 '+T(zh));H.push('<div>📍 '+esc(T(zh))+'</div>');}
+    var b=li.querySelector('.st-b'),tm=((b.querySelector('.st-t')||{}).textContent||'').trim(),ti=T(b.querySelector(':scope > b'));
+    var G={info:[],mtr:[],map:[],didi:[]},HG={info:[],mtr:[],map:[],didi:[]};
+    var zh=b.querySelector(':scope > .st-zh > span[lang="zh"]');if(zh){G.info.push('📍 '+T(zh));HG.info.push('📍 '+esc(T(zh)));}
     Array.prototype.forEach.call(b.children,function(c){
       if(c.matches('.mtr')){var n=T(c.querySelector('.mtr-n')),dir=T(c.querySelector('.mtr-d b')),st=c.querySelectorAll('.mtr-s li');
         var on=T(st[0]&&st[0].querySelector('b')),mid=T(st[1]),off=T(st[2]&&st[2].querySelector('b')),ex=T(st[2]&&st[2].querySelector('em'));
-        var m='🚇 Ligne '+n+' direction '+dir+'\n   ▶ Monter : '+on+'\n   ⏹ Descendre : '+off+(mid?' ('+mid+')':'')+(ex?'\n   ➜ '+ex:'');L.push(m);H.push('<div>'+esc(m).replace(/\n/g,'<br>')+'</div>');}
-      else if(c.matches('.mtr-x')){L.push(T(c));H.push('<div>'+esc(T(c))+'</div>');}
+        var m='🚇 *Ligne '+n+'* → direction '+dir+'\n      ▶️ Monter : *'+on+'*\n      ⏹️ Descendre : *'+off+'*'+(mid?'\n      🔢 '+mid:'')+(ex?'\n      🚪 '+ex:'');G.mtr.push(m);HG.mtr.push(esc(m).replace(/\*/g,'').replace(/\n/g,'<br>'));}
+      else if(c.matches('.mtr-x')){G.mtr.push('      '+T(c));HG.mtr.push(esc(T(c)));}
       else if(c.matches('p.st-cmp')||(c.matches('p.st-mv')&&b.querySelector('.mtr')&&/^\s*🚇/.test(T(c)))){}
-      else if(c.matches('p.st-mv,p.st-tip')){L.push(T(c));H.push('<div>'+esc(T(c))+'</div>');}
-      else if(c.matches('a.st-walk')){var lb=T(c).replace(/\s*›$/,'').replace(/^[^A-Za-z\u4e00-\u9fff]+/,''),u=web(c);L.push('🗺️ '+lb+'\n'+u);H.push('<div>🗺️ <a href="'+esc(u)+'">'+esc(lb)+'</a></div>');}
-      else if(c.matches('button.st-didi')){var a=c.getAttribute('data-didi');L.push('🚕 DiDi : '+a);H.push('<div>🚕 DiDi : <b>'+esc(a)+'</b></div>');}
+      else if(c.matches('p.st-mv,p.st-tip')){G.info.push(T(c));HG.info.push(esc(T(c)));}
+      else if(c.matches('a.st-walk')){var lb=T(c).replace(/\s*›$/,'').replace(/^[^A-Za-z\u4e00-\u9fff]+/,'').replace(/^Amap\s*:\s*/,''),u=web(c);G.map.push('🗺️ *Amap* · '+lb+'\n'+u);HG.map.push('🗺️ <a href="'+esc(u)+'">Amap · '+esc(lb)+'</a>');}
+      else if(c.matches('button.st-didi')){var a=c.getAttribute('data-didi');G.didi.push('🚕 *DiDi* : '+a);HG.didi.push('🚕 DiDi : <b>'+esc(a)+'</b>');}
     });
-    t.push(L.join('\n'));t.push('');h.push(H.join(''));
+    var parts=['🕘 *'+(tm?tm+' · ':'')+ti+'*'];
+    ['info','mtr','map','didi'].forEach(function(k){if(G[k].length)parts.push(G[k].join(k==='map'?'\n\n':'\n'));});
+    t.push(SEP);t.push(parts.join('\n\n'));
+    var hp='<div style="border-top:2px solid #ddd;margin-top:12px;padding-top:8px"><p style="margin:0 0 6px"><b>🕘 '+esc((tm?tm+' · ':'')+ti)+'</b></p>';
+    ['info','mtr','map','didi'].forEach(function(k){if(HG[k].length)hp+='<div style="margin:6px 0">'+HG[k].join('<br>')+'</div>';});
+    h.push(hp+'</div>');
   });
-  t.push('_Durées DiDi indicatives, hors attente · 1 € ≈ 7,55 ¥_');
+  t.push(SEP);t.push('_Durées DiDi indicatives, hors attente · 1 € ≈ 7,55 ¥_');
   return {text:t.join('\n'),html:'<div style="font-family:sans-serif;font-size:14px;line-height:1.45">'+h.join('')+'</div>'};
 }
 function toast(m){var x=document.createElement('div');x.className='cp-toast';x.textContent=m;document.body.appendChild(x);setTimeout(function(){x.remove();},2600);}
